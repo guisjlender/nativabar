@@ -192,7 +192,7 @@ struct Painel: View {
     }
 }
 
-final class App: NSObject, NSApplicationDelegate {
+final class App: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     let popover = NSPopover()
     let radio = Radio()
@@ -200,10 +200,7 @@ final class App: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ n: Notification) {
         popover.behavior = .transient
         popover.appearance = NSAppearance(named: .darkAqua)
-        let host = NSHostingController(rootView: Painel(radio: radio))
-        host.sizingOptions = .preferredContentSize
-        popover.contentViewController = host
-        popover.contentSize = host.view.fittingSize // medido antes de abrir: sem isso ele cresce para cima e sai da tela
+        popover.delegate = self
         item.button?.target = self
         item.button?.action = #selector(clicked)
         radio.onChange = { [weak self] in self?.refreshIcon() }
@@ -215,8 +212,17 @@ final class App: NSObject, NSApplicationDelegate {
         radio.refresh()
         // App sem Dock não fica ativo sozinho: sem isso o 1º clique no painel só ativa o app e o botão não responde.
         NSApp.activate()
+        // Painel criado a cada abertura e descartado ao fechar: fechado, o SwiftUI não anima nem gasta CPU.
+        let host = NSHostingController(rootView: Painel(radio: radio))
+        host.sizingOptions = .preferredContentSize
+        popover.contentViewController = host
+        popover.contentSize = host.view.fittingSize // medido antes de abrir: sem isso ele cresce para cima e sai da tela
         popover.show(relativeTo: item.button!.bounds, of: item.button!, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
+    }
+
+    func popoverDidClose(_ n: Notification) {
+        popover.contentViewController = nil
     }
 
     func refreshIcon() {

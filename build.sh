@@ -4,7 +4,7 @@
 #   ./build.sh instalar   gera e instala em /Applications (ou ~/Applications sem permissão)
 set -e
 cd "$(dirname "$0")"
-VERSAO=1.0.0
+VERSAO=1.0.1
 APP=build/NativaBar.app
 rm -rf build
 mkdir -p $APP/Contents/MacOS $APP/Contents/Resources
